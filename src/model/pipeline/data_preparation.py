@@ -19,7 +19,10 @@ def prepare_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     results_full.loc[results_full['status'].str.contains('Finished|Lap'), 'dnf'] = 0
     results_full['dnf'] = results_full['dnf'].fillna(1)
     results_full.loc[
-        results_full['status'].str.contains('Accident|Collision|Spun'), 'status'
+        results_full['status'].str.contains(
+            r'\b(?:accident|collision|spin|spun)\b', case=False
+        ),
+        'status',
     ] = 'retired_human_error'
     results_full.loc[
         (~results_full['status'].str.contains('retired_human_error'))
