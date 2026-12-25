@@ -27,7 +27,7 @@ def main():
     ml_svc = ModelService()
     ml_svc.load_model('f1_v1')
     rankings = ml_svc.generate_rankings(
-        X, results_predictions, ranking_type="annual", year=2024
+        X, results_predictions, ranking_type="annual", year=2026
     )
     print(rankings)
 
