@@ -1,1 +1,37 @@
+# Data exports
 *.csv
+!/src/model/raw/pre_f1_yoe.csv
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Virtual environments and local configuration
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Build and packaging output
+/build/
+/dist/
+*.egg-info/
+
+# Test, coverage, and tooling caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

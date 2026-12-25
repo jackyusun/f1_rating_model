@@ -1,6 +1,4 @@
-"""
-This module prepares the csv files for training for the machine learning model.
-"""
+"""Prepare race results and experience data for model training."""
 
 import datetime
 
@@ -11,81 +9,11 @@ from loguru import logger
 from src.model.pipeline.data_collection import load_data
 
 
-def prepare_data() -> pd.DataFrame:
-    """
-    Prepare the dataset for model training by appending the separate csv files
-    and transforming them.
-    """
+def prepare_data() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Build the training features and the results used to generate rankings."""
 
     logger.info('Starting data preprocessing')
-
-    results, races, drivers, constructors, status, pre_f1_yoe = load_data()
-    results_concat, pre_f1_yoe = _concat_data(
-        results, races, drivers, constructors, status, pre_f1_yoe
-    )
-    results_full, results_predictions = _transform_data(results_concat, pre_f1_yoe)
-
-    return results_full, results_predictions
-
-
-def _concat_data(
-    results: pd.DataFrame,
-    races: pd.DataFrame,
-    drivers: pd.DataFrame,
-    constructors: pd.DataFrame,
-    status: pd.DataFrame,
-    pre_f1_yoe: pd.DataFrame,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """
-    Concatenates the csv files and removes unused columns.
-    """
-
-    logger.info('Appending csv files')
-
-    results_full = results.merge(races, how='left', on='raceId')
-    results_full = results_full.merge(drivers, how='left', on='driverId')
-    results_full = results_full.merge(constructors, how='left', on='constructorId')
-    results_full = results_full.merge(status, how='left', on='statusId')
-
-    results_full['driver_name'] = (
-        results_full['forename'] + " " + results_full['surname']
-    )
-    results_full = results_full.rename(
-        {'name_x': 'race_name', 'name_y': 'constructor_name'}, axis=1
-    )
-    results_full['constructor_year'] = (
-        results_full['year'].astype('str') + " " + results_full['constructor_name']
-    )
-
-    results_full = results_full.loc[results_full['race_name'] != 'Indianapolis 500', :]
-
-    results_full = results_full[
-        [
-            'year',
-            'round',
-            'date',
-            'race_name',
-            'driver_name',
-            'dob',
-            'constructor_year',
-            'positionOrder',
-            'status',
-            'laps',
-        ]
-    ]
-
-    return results_full, pre_f1_yoe
-
-
-def _transform_data(
-    results_full: pd.DataFrame,
-    pre_f1_yoe: pd.DataFrame,
-) -> pd.DataFrame:
-    """
-    Cleans the data to get it ready for model training.
-    """
-
-    logger.info('Transforming data')
+    results_full, pre_f1_yoe = load_data()
 
     # classifying finish status
     results_full.loc[results_full['status'].str.contains('Finished|Lap'), 'dnf'] = 0
