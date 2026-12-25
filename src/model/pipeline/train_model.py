@@ -14,7 +14,6 @@ from src.model.pipeline.data_preparation import prepare_data
 
 
 def build_model() -> None:
-
     """
     Splits the prepared dataset into X and y, the trains and saves a GAM on
     the dataset.
@@ -46,11 +45,11 @@ def build_model() -> None:
     return X, results_predictions
 
 
-def _split_X_y(results: pd.DataFrame,
-               X_col_drop: list[str],
-               y_col: str,
-               ) -> tuple[pd.DataFrame, pd.Series]:
-
+def _split_X_y(
+    results: pd.DataFrame,
+    X_col_drop: list[str],
+    y_col: str,
+) -> tuple[pd.DataFrame, pd.Series]:
     """
     Splits the prepared dataset into X (features) and y (target variable).
     """
@@ -64,10 +63,7 @@ def _split_X_y(results: pd.DataFrame,
     return X, y
 
 
-def _train_model(X: pd.DataFrame,
-                 y: pd.Series
-                 ) -> LogisticGAM:
-
+def _train_model(X: pd.DataFrame, y: pd.Series) -> LogisticGAM:
     """
     Trains a logistic GAM on the dataset using a combination of linear,
     spline, and tensor terms.
@@ -76,8 +72,10 @@ def _train_model(X: pd.DataFrame,
     logger.info('Training logistic GAM model')
 
     # creating GAM terms
-    logistic_gam_terms = l(0) + l(1) + s(3) + te(0, 1) + te(0, 3) + l(2) \
+    logistic_gam_terms = (
+        l(0) + l(1) + s(3) + te(0, 1) + te(0, 3) + l(2)
         + l(4) + s(5, n_splines=5, spline_order=2)
+    )
 
     for n in range(6, len(X.columns)):
         logistic_gam_terms = logistic_gam_terms + l(n)
@@ -89,7 +87,6 @@ def _train_model(X: pd.DataFrame,
 
 
 def _save_model(model: LogisticGAM) -> None:
-
     """
     Uses the pickle library to save a version of the trained GAM.
     """

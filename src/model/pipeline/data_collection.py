@@ -10,7 +10,6 @@ from loguru import logger
 
 
 def load_data() -> tuple[pd.DataFrame, ...]:
-
     """
     Reads the six CSV files that will be used to form the dataset for the
     machine learning model.
